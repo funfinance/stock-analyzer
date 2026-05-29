@@ -60,12 +60,12 @@ if go:
 
         def fmt(v):
             return f"{v:,.0f}" if v >= 100 else f"{v:,.2f}"
-        cur = f" {currency}" if currency else ""
+        cur_label = f" ({currency})" if currency else ""
         col1, col2, col3, col4 = st.columns(4)
-        col1.metric("Current price", f"{fmt(prices.iloc[-1])}{cur}")
-        col2.metric("Trading days",  len(prices))
-        col3.metric("Min",  f"{fmt(prices.min())}{cur}")
-        col4.metric("Max",  f"{fmt(prices.max())}{cur}")
+        col1.metric(f"Current price{cur_label}", fmt(prices.iloc[-1]))
+        col2.metric("Trading days",              len(prices))
+        col3.metric(f"Min{cur_label}",           fmt(prices.min()))
+        col4.metric(f"Max{cur_label}",           fmt(prices.max()))
 
         st.success("Chart generated successfully.")
         st.divider()
@@ -87,4 +87,8 @@ else:
     | Japan (TSE) | `7203.T` `2046.T` `1655.T` `2569.T` |
     | US stocks / ETF | `AAPL` `VOO` `SPY` |
     | Hong Kong | `0700.HK` |
+    | London | `AZN.L` `SHEL.L` |
+    | Frankfurt | `BMW.DE` `SAP.DE` |
+    | Shanghai | `600519.SS` |
+    | Shenzhen | `000858.SZ` |
     """)
