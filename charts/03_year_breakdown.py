@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import streamlit as st
-from utils import make_bins, build_table, build_year_matrix, get_current_bin
+from utils import make_bins, build_table, build_year_matrix, get_current_bin, year_color_map
 
 TITLE = "Year Breakdown"
 
@@ -12,13 +12,13 @@ def render(ctx):
     year_matrix = build_year_matrix(ctx.prices, edges)
     current_bin = get_current_bin(table, ctx.prices.iloc[-1])
     years = year_matrix.columns.tolist()
-    year_colors = plt.cm.tab10(np.linspace(0, 0.9, len(years)))
+    color_map = year_color_map(years)
 
     fig, ax = plt.subplots(figsize=(11, 4), constrained_layout=True)
     bot = np.zeros(len(table))
-    for yr, color in zip(years, year_colors):
+    for yr in years:
         vals = year_matrix[yr].values if yr in year_matrix.columns else np.zeros(len(table))
-        ax.bar(range(len(table)), vals, bottom=bot, color=color,
+        ax.bar(range(len(table)), vals, bottom=bot, color=color_map[yr],
                label=str(yr), width=0.85, edgecolor="white", linewidth=0.3)
         bot += vals
 

@@ -1,11 +1,16 @@
 import pandas as pd
+import streamlit as st
 import yfinance as yf
 
 
-def fetch_prices(symbol, start, end, field):
+def _fetch_prices_uncached(symbol, start, end, field):
+    symbol = str(symbol).strip().upper()
+    if not symbol:
+        return None, None, None
+    end_inclusive = (pd.Timestamp(end) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
     try:
         ticker = yf.Ticker(symbol)
-        df = ticker.history(start=str(start), end=str(end), auto_adjust=False)
+        df = ticker.history(start=str(start), end=end_inclusive, auto_adjust=False)
     except Exception:
         return None, None, None
     if df.empty:
@@ -17,9 +22,14 @@ def fetch_prices(symbol, start, end, field):
         info = ticker.info
     except Exception:
         info = {}
-    name     = info.get("longName") or info.get("shortName") or symbol
+    name = info.get("longName") or info.get("shortName") or symbol
     currency = info.get("currency") or ""
     return df[col].dropna(), name, currency
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def fetch_prices(symbol, start, end, field):
+    return _fetch_prices_uncached(symbol, start, end, field)
 
 
 class ChartCtx:
